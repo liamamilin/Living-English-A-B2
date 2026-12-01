@@ -118,6 +118,15 @@
             })
             .join('')}
         </div>
+
+        <div class="vol-bridge-card">
+          <div>
+            <div class="vol-bridge-kicker">🎓 Next Volume · C1 → C2</div>
+            <div class="vol-bridge-title">Ready beyond B2? Continue to Living English Vol. II (进阶第二册)</div>
+            <div class="vol-bridge-desc">Framing, Inversion, Collocations, Global Office Subtext & Register Control</div>
+          </div>
+          <a class="btn-vol2-link" href="../Living-English-C12/" target="_blank" rel="noopener noreferrer">Open Vol. II (C1–C2) →</a>
+        </div>
       </section>
     `;
 
@@ -192,7 +201,10 @@
         ${
           nextStage
             ? `<button class="btn-primary" id="nav-next">Grow Next: ${nextStage.shortTitle} →</button>`
-            : `<button class="btn-accent" id="nav-quiz-end">⚡ Take 60s Brain Check (去做体检) →</button>`
+            : `<div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn-accent" id="nav-quiz-end">⚡ Take 60s Brain Check (去做体检) →</button>
+                <a class="btn-vol2-link" href="../Living-English-C12/" target="_blank" rel="noopener noreferrer">🚀 Continue to Vol. II (C1–C2) →</a>
+              </div>`
         }
       </nav>
     `;
@@ -244,24 +256,53 @@
     if (quizEndBtn) quizEndBtn.addEventListener('click', () => navigate('quiz'));
   }
 
-  function navigate(target) {
+  function isValidView(target) {
+    return target === 'cover' || target === 'quiz' || DATA.stages.some((s) => s.id === target);
+  }
+
+  function navigate(target, opts) {
+    const safeTarget = isValidView(target) ? target : 'cover';
+    if (Audio && typeof Audio.stop === 'function') {
+      Audio.stop();
+    }
     if (typeof cleanupCurrentView === 'function') {
       cleanupCurrentView();
       cleanupCurrentView = null;
     }
-    currentView = target;
+    currentView = safeTarget;
+    if (!opts || !opts.fromHash) {
+      const nextHash = `#${safeTarget}`;
+      if (window.location.hash !== nextHash) {
+        try {
+          window.history.replaceState(null, '', nextHash);
+        } catch (_) {
+          window.location.hash = nextHash;
+        }
+      }
+    }
     updateSidebar();
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    if (target === 'cover') {
+    if (safeTarget === 'cover') {
       renderCover();
-    } else if (target === 'quiz') {
+    } else if (safeTarget === 'quiz') {
       cleanupCurrentView = Toys.renderDiagnosticQuiz(canvasEl, DATA.quiz, (stageId) => {
         navigate(stageId);
       });
     } else {
-      renderStage(target);
+      renderStage(safeTarget);
     }
+  }
+
+  function syncSpeedButton() {
+    const btn = document.getElementById('btn-speed-toggle');
+    const icon = document.getElementById('speed-icon');
+    const label = document.getElementById('speed-label');
+    if (!btn || !Audio || typeof Audio.isSlow !== 'function') return;
+    const slow = Audio.isSlow();
+    btn.classList.toggle('active-slow', slow);
+    if (icon) icon.textContent = slow ? '🐢' : '🎙️';
+    if (label) label.textContent = slow ? '0.75×' : '1.0×';
   }
 
   document.getElementById('brand-home').addEventListener('click', () => {
@@ -279,6 +320,16 @@
     navigate('quiz');
   });
 
+  const speedBtn = document.getElementById('btn-speed-toggle');
+  if (speedBtn) {
+    speedBtn.addEventListener('click', () => {
+      if (!Audio || typeof Audio.toggleSlow !== 'function') return;
+      const slow = Audio.toggleSlow();
+      syncSpeedButton();
+      showToast(slow ? '🐢 Slow Speech 0.75× (慢速跟读已开启)' : '🎙️ Normal Speech 1.0× (常速朗读已恢复)');
+    });
+  }
+
   document.getElementById('btn-sound-toggle').addEventListener('click', () => {
     const enabled = Audio.toggle();
     document.getElementById('sound-icon').textContent = enabled ? '🔊' : '🔇';
@@ -287,6 +338,33 @@
     showToast(enabled ? 'Sound & Speech On (音效与朗读已开启)' : 'Muted (已静音)');
   });
 
+  const resetBtn = document.getElementById('btn-reset-progress');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      if (!window.confirm('Reset all stage progress and typed answers? (确定清空所有关卡进度和手打记录吗？)')) {
+        return;
+      }
+      completedStages = new Set();
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem('living_english_outputs_v1');
+      } catch (_) {}
+      Audio.play('click');
+      updateSidebar();
+      navigate(currentView, { fromHash: true });
+      showToast('↺ Progress reset (学习进度已重置)');
+    });
+  }
+
+  window.addEventListener('hashchange', () => {
+    const hashTarget = window.location.hash.replace(/^#/, '');
+    if (isValidView(hashTarget) && hashTarget !== currentView) {
+      navigate(hashTarget, { fromHash: true });
+    }
+  });
+
+  syncSpeedButton();
   updateSidebar();
-  navigate('cover');
+  const initialHash = window.location.hash.replace(/^#/, '');
+  navigate(isValidView(initialHash) ? initialHash : 'cover', { fromHash: !initialHash });
 })();

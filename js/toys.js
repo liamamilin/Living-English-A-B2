@@ -739,25 +739,33 @@ window.BookToys = (function () {
      STAGE 3: Heartbeat Alarm — Bridges, Clauses & Reported Speech (7 Levels)
      ------------------------------------------------------------------------ */
   function renderHeartbeatBridgeToy(container, stage, onComplete) {
+    let tab = 'rescue'; // rescue | flattener
     let lvIdx = 0;
     let selectedTool = null;
+    let flatIdx = 0;
+    let isFlattened = false;
 
     function render() {
-      const lv = stage.levels[lvIdx];
-      const isFixed = selectedTool && selectedTool.correct;
-      const monitorState = isFixed ? 'alive' : 'alarm';
-
-      container.innerHTML = `
-        <div class="toy-header">
-          <div class="toy-title-group">
-            <span class="toy-pill">${stage.toyBadge}</span>
-            <span class="toy-name">${stage.toyName}</span>
+      const hasFlattener = Array.isArray(stage.reportedFlattener) && stage.reportedFlattener.length > 0;
+      const tabsHtml = hasFlattener
+        ? `
+          <div class="toy-tabs">
+            <button class="toy-tab-btn ${tab === 'rescue' ? 'active' : ''}" data-tab="rescue">🚨 1. Heartbeat Rescue (心跳急救 · ${stage.levels.length}关)</button>
+            <button class="toy-tab-btn ${tab === 'flattener' ? 'active' : ''}" data-tab="flattener">🔄 2. Reported Flattener (转述语序压平机)</button>
           </div>
-          <span class="toy-level-indicator">Rescue ${lvIdx + 1} / ${stage.levels.length}</span>
-        </div>
-        <div class="toy-body">
+        `
+        : '';
+
+      let bodyHtml = '';
+
+      if (tab === 'rescue' || !hasFlattener) {
+        const lv = stage.levels[lvIdx];
+        const isFixed = selectedTool && selectedTool.correct;
+        const monitorState = isFixed ? 'alive' : 'alarm';
+
+        bodyHtml = `
           <div class="toy-prompt">
-            <span>${lv.mission}</span>
+            <span>Rescue ${lvIdx + 1}/${stage.levels.length}: ${lv.mission}</span>
             <span class="toy-hint">Meaning: ${lv.chinese}</span>
           </div>
           <div class="ecg-monitor ${monitorState}">
@@ -802,27 +810,108 @@ window.BookToys = (function () {
               isFixed
                 ? lvIdx < stage.levels.length - 1
                   ? '<button class="btn-primary" id="s3-next">Next Rescue →</button>'
+                  : hasFlattener
+                  ? '<button class="btn-primary" id="s3-go-flat">Try Reported Flattener (转述压平机) →</button>'
                   : '<button class="btn-primary" id="s3-finish">✍️ Go to 1-Min Output Challenge (去完成本阶手打产出) ↓</button>'
                 : '<span class="toy-hint">Tap a blue tool chip to resolve the verb collision</span>'
             }
           </div>
+        `;
+      } else {
+        const item = stage.reportedFlattener[flatIdx];
+        bodyHtml = `
+          <div class="toy-prompt">
+            <span>Drop a direct question into a wrapper and flatten its word order (脱引号恢复平语序)!</span>
+            <button class="btn-secondary" id="flat-next" style="padding:6px 12px;font-size:12px;">Next Scene (${flatIdx + 1}/${stage.reportedFlattener.length})</button>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:var(--ink-secondary);margin-bottom:10px;">${item.title}</div>
+          <div class="theater-stage" style="margin-bottom:14px;">
+            <div style="font-size:13px;font-weight:800;color:var(--ink-muted);margin-bottom:6px;">
+              ${isFlattened ? '✅ Flattened Native Order (已压平 · 陈述语序)' : '💬 Direct Question Inside Wrapper (未压平 · 疑问倒装)'}
+            </div>
+            <div class="live-sentence-display" style="font-size:21px;">
+              ${
+                isFlattened
+                  ? `<span style="color:var(--seed-green);">${item.flat}</span>`
+                  : `<span class="hl-aux">${item.wrapper}</span> <span>+</span> <span class="hl-verb">${item.direct}</span>`
+              }
+            </div>
+            <div style="margin-top:10px;font-size:13px;color:${isFlattened ? '#065f46' : 'var(--tension-red)'};font-weight:700;">
+              ${isFlattened ? `💡 ${item.note}` : `⚠️ Common Chinglish Trap: ${item.trap}`}
+            </div>
+          </div>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <button class="btn-accent" id="flat-toggle-btn">
+              ${isFlattened ? '↩️ Show Direct Question (看回原问句)' : '⚡ Flatten Word Order (一键压平语序)'}
+            </button>
+            <button class="btn-ghost" id="flat-speak">🔊 Listen</button>
+          </div>
+          <div class="toy-controls">
+            <span class="toy-hint">Rule: Never invert twice — indirect questions always use calm Subject + Verb order.</span>
+            <button class="btn-primary" id="s3-finish">✍️ Go to 1-Min Output Challenge (去完成本阶手打产出) ↓</button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="toy-header">
+          <div class="toy-title-group">
+            <span class="toy-pill">${stage.toyBadge}</span>
+            <span class="toy-name">${stage.toyName}</span>
+          </div>
+          <span class="toy-level-indicator">${tab === 'rescue' ? `Rescue ${lvIdx + 1} / ${stage.levels.length}` : `Flattener ${flatIdx + 1} / ${stage.reportedFlattener.length}`}</span>
         </div>
+        ${tabsHtml}
+        <div class="toy-body">${bodyHtml}</div>
       `;
 
-      container.querySelectorAll('[data-tool]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          selectedTool = lv.tools[Number(btn.dataset.tool)];
-          if (selectedTool.correct) { Audio.play('success'); Audio.speak(lv.fixedSentence); }
-          else Audio.play('alarm');
-          render();
+      container.querySelectorAll('[data-tab]').forEach((b) =>
+        b.addEventListener('click', () => { tab = b.dataset.tab; Audio.play('click'); render(); })
+      );
+
+      if (tab === 'rescue' || !hasFlattener) {
+        const lv = stage.levels[lvIdx];
+        container.querySelectorAll('[data-tool]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedTool = lv.tools[Number(btn.dataset.tool)];
+            if (selectedTool.correct) { Audio.play('success'); Audio.speak(lv.fixedSentence); }
+            else Audio.play('alarm');
+            render();
+          });
         });
-      });
-      const spk = container.querySelector('#s3-speak');
-      if (spk) spk.addEventListener('click', () => Audio.speak(lv.fixedSentence));
-      const nxt = container.querySelector('#s3-next');
-      if (nxt) nxt.addEventListener('click', () => { lvIdx += 1; selectedTool = null; Audio.play('click'); render(); });
-      const fin = container.querySelector('#s3-finish');
-      if (fin) fin.addEventListener('click', () => { Audio.play('fanfare'); onComplete(stage.id); });
+        const spk = container.querySelector('#s3-speak');
+        if (spk) spk.addEventListener('click', () => Audio.speak(lv.fixedSentence));
+        const nxt = container.querySelector('#s3-next');
+        if (nxt) nxt.addEventListener('click', () => { lvIdx += 1; selectedTool = null; Audio.play('click'); render(); });
+        const goFlat = container.querySelector('#s3-go-flat');
+        if (goFlat) goFlat.addEventListener('click', () => { tab = 'flattener'; Audio.play('click'); render(); });
+        const fin = container.querySelector('#s3-finish');
+        if (fin) fin.addEventListener('click', () => { Audio.play('fanfare'); onComplete(stage.id); });
+      } else {
+        const item = stage.reportedFlattener[flatIdx];
+        const tog = container.querySelector('#flat-toggle-btn');
+        if (tog) {
+          tog.addEventListener('click', () => {
+            isFlattened = !isFlattened;
+            Audio.play(isFlattened ? 'success' : 'click');
+            if (isFlattened) Audio.speak(item.flat);
+            render();
+          });
+        }
+        const nxtF = container.querySelector('#flat-next');
+        if (nxtF) {
+          nxtF.addEventListener('click', () => {
+            flatIdx = (flatIdx + 1) % stage.reportedFlattener.length;
+            isFlattened = false;
+            Audio.play('click');
+            render();
+          });
+        }
+        const spkF = container.querySelector('#flat-speak');
+        if (spkF) spkF.addEventListener('click', () => Audio.speak(isFlattened ? item.flat : item.direct.replace(/"/g, '')));
+        const fin = container.querySelector('#s3-finish');
+        if (fin) fin.addEventListener('click', () => { Audio.play('fanfare'); onComplete(stage.id); });
+      }
     }
 
     render();
@@ -1434,13 +1523,46 @@ window.BookToys = (function () {
       .replace(/[.!?]+$/, '');
   }
 
+  const OUTPUT_STORAGE_KEY = 'living_english_outputs_v1';
+
+  function loadSavedOutputs(stageId) {
+    try {
+      const raw = localStorage.getItem(OUTPUT_STORAGE_KEY);
+      const map = raw ? JSON.parse(raw) : {};
+      return Array.isArray(map[stageId]) ? map[stageId] : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveStageOutputs(stageId, states) {
+    try {
+      const raw = localStorage.getItem(OUTPUT_STORAGE_KEY);
+      const map = raw ? JSON.parse(raw) : {};
+      map[stageId] = states.map((s) => ({
+        value: s.value,
+        status: s.status === 'passed' ? 'passed' : 'idle'
+      }));
+      localStorage.setItem(OUTPUT_STORAGE_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
   function renderOutputLab(container, stage, onComplete) {
     if (!stage.story || !stage.outputTasks) {
       container.style.display = 'none';
       return;
     }
 
-    const states = stage.outputTasks.map(() => ({ value: '', status: 'idle', showHint: false }));
+    const saved = loadSavedOutputs(stage.id);
+    const states = stage.outputTasks.map((_, idx) => {
+      const prev = saved && saved[idx];
+      return {
+        value: prev && typeof prev.value === 'string' ? prev.value : '',
+        status: prev && prev.status === 'passed' ? 'passed' : 'idle',
+        showHint: false
+      };
+    });
+    let showStoryZh = false;
 
     function render(focusIdx) {
       const passedCount = states.filter((s) => s.status === 'passed').length;
@@ -1458,13 +1580,24 @@ window.BookToys = (function () {
           <div class="story-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
               <strong style="font-size:15px;">${stage.story.title}</strong>
-              <button class="btn-ghost" id="out-speak-story" style="padding:6px 12px;font-size:12px;">🔊 Listen Full Story (听完整短文)</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${
+                  stage.story.zh && stage.story.zh.length
+                    ? `<button class="btn-ghost" id="out-toggle-zh" style="padding:6px 12px;font-size:12px;">${showStoryZh ? '🙈 Hide CN (隐藏中文)' : '🈶 Show CN (中文对照)'}</button>`
+                    : ''
+                }
+                <button class="btn-ghost" id="out-speak-story" style="padding:6px 12px;font-size:12px;">🔊 Listen Full Story (听完整短文)</button>
+              </div>
             </div>
             <div class="story-lines">
               ${stage.story.lines
                 .map(
                   (line, i) => `<button class="story-line-btn" data-story-line="${i}" title="Tap to speak this line (点击单句点读)">
-                    <span>${line}</span><span class="story-line-icon">🔊</span>
+                    <span class="story-line-text">
+                      <span>${line}</span>
+                      ${showStoryZh && stage.story.zh && stage.story.zh[i] ? `<span class="story-line-zh">${stage.story.zh[i]}</span>` : ''}
+                    </span>
+                    <span class="story-line-icon">🔊</span>
                   </button>`
                 )
                 .join('')}
@@ -1472,13 +1605,14 @@ window.BookToys = (function () {
           </div>
 
           <div class="toy-prompt">
-            <span>Type your own answers to unlock this stage (手打通过全部 3 题即可点亮本阶进度):</span>
+            <span>Type your own answers to unlock this stage (手打通过全部 3 题即可点亮本阶进度，支持填词或整句):</span>
           </div>
 
           <div class="output-list">
             ${stage.outputTasks
               .map((task, idx) => {
                 const st = states[idx];
+                const fullSent = task.fullSentence || task.answers[0];
                 return `
                   <div class="output-item ${st.status}">
                     <div class="output-prompt">${task.prompt}</div>
@@ -1495,7 +1629,7 @@ window.BookToys = (function () {
                       />
                       ${
                         st.status === 'passed'
-                          ? '<span style="font-weight:800;color:var(--seed-green);">✅ Passed!</span>'
+                          ? `<button class="btn-ghost" data-out-speak="${idx}" style="padding:7px 12px;color:var(--seed-green);font-weight:800;">✅ 🔊 ${fullSent}</button>`
                           : `<button class="btn-accent" data-out-check="${idx}" style="padding:9px 14px;">Check (检查)</button>
                              <button class="btn-ghost" data-out-hint="${idx}" style="padding:9px 12px;">💡 Hint</button>`
                       }
@@ -1517,6 +1651,15 @@ window.BookToys = (function () {
         </div>
       `;
 
+      const toggleZh = container.querySelector('#out-toggle-zh');
+      if (toggleZh) {
+        toggleZh.addEventListener('click', () => {
+          showStoryZh = !showStoryZh;
+          Audio.play('click');
+          render();
+        });
+      }
+
       const speakStory = container.querySelector('#out-speak-story');
       if (speakStory) {
         speakStory.addEventListener('click', () => Audio.speak(stage.story.lines.join(' ')));
@@ -1529,6 +1672,13 @@ window.BookToys = (function () {
         });
       });
 
+      container.querySelectorAll('[data-out-speak]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const task = stage.outputTasks[Number(btn.dataset.outSpeak)];
+          if (task) Audio.speak(task.fullSentence || task.answers[0]);
+        });
+      });
+
       function checkOne(idx) {
         const inputEl = container.querySelector(`[data-out-input="${idx}"]`);
         if (inputEl) states[idx].value = inputEl.value;
@@ -1538,8 +1688,9 @@ window.BookToys = (function () {
         let nextFocus = idx;
         if (ok) {
           states[idx].status = 'passed';
+          saveStageOutputs(stage.id, states);
           Audio.play('success');
-          Audio.speak(task.answers[0]);
+          Audio.speak(task.fullSentence || task.answers[0]);
           nextFocus = states.findIndex((s) => s.status !== 'passed');
         } else {
           states[idx].status = 'wrong';
@@ -1558,7 +1709,10 @@ window.BookToys = (function () {
 
       container.querySelectorAll('[data-out-input]').forEach((inp) => {
         const idx = Number(inp.dataset.outInput);
-        inp.addEventListener('input', () => { states[idx].value = inp.value; });
+        inp.addEventListener('input', () => {
+          states[idx].value = inp.value;
+          saveStageOutputs(stage.id, states);
+        });
         inp.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') checkOne(idx);
         });

@@ -1295,6 +1295,96 @@ button:active {
   opacity: 1;
 }
 
+.story-line-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.story-line-zh {
+  font-size: 13px;
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+.btn-ghost.active-slow {
+  background: var(--warm-amber-bg);
+  border-color: var(--warm-amber);
+  color: #92400e;
+}
+
+.btn-reset-progress {
+  margin-top: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  border: 1px dashed var(--border-soft);
+  text-align: center;
+}
+
+.btn-reset-progress:hover {
+  color: var(--tension-red);
+  border-color: rgba(224, 72, 62, 0.45);
+  background: var(--tension-red-bg);
+}
+
+.vol-bridge-card {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #1b1d22 0%, #2b303a 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.vol-bridge-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fde68a;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.vol-bridge-title {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.vol-bridge-desc {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 3px;
+}
+
+.btn-vol2-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #fde68a;
+  color: #1a1918;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.14s ease, background-color 0.18s ease;
+}
+
+.btn-vol2-link:hover {
+  background: #fcd34d;
+  transform: translateY(-1px);
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .main-layout {

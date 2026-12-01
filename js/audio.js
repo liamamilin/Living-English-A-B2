@@ -3,7 +3,12 @@
    ========================================================================== */
 
 window.BookAudio = (function () {
+  const SLOW_KEY = 'living_english_speech_slow_v1';
   let soundEnabled = true;
+  let slowMode = false;
+  try {
+    slowMode = localStorage.getItem(SLOW_KEY) === '1';
+  } catch (_) {}
   let audioCtx = null;
   let cachedVoice = null;
 
@@ -107,7 +112,7 @@ window.BookAudio = (function () {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'en-US';
-      utter.rate = 0.94;
+      utter.rate = slowMode ? 0.74 : 0.96;
       utter.pitch = 1.0;
       const voice = pickEnglishVoice();
       if (voice) utter.voice = voice;
@@ -117,9 +122,31 @@ window.BookAudio = (function () {
     }
   }
 
+  function stop() {
+    if ('speechSynthesis' in window && window.speechSynthesis) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (_) {}
+    }
+  }
+
+  function toggleSlow() {
+    slowMode = !slowMode;
+    try {
+      localStorage.setItem(SLOW_KEY, slowMode ? '1' : '0');
+    } catch (_) {}
+    play('click');
+    return slowMode;
+  }
+
+  function isSlow() {
+    return slowMode;
+  }
+
   function toggle() {
     soundEnabled = !soundEnabled;
     if (soundEnabled) play('click');
+    else stop();
     return soundEnabled;
   }
 
@@ -127,5 +154,5 @@ window.BookAudio = (function () {
     return soundEnabled;
   }
 
-  return { play, speak, toggle, isEnabled };
+  return { play, speak, stop, toggle, isEnabled, toggleSlow, isSlow };
 })();
