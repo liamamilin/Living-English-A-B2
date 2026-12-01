@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Living English (活体英语) — An Organic Interactive Book (A1–B2)</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand" id="brand-home" title="Back to Cover & Growth Map (返回封面)">
+        <span class="brand-seed">🌱</span>
+        <div class="brand-text">
+          <h1>Living English <span class="badge-level">A1 → B2</span></h1>
+          <p class="brand-sub">Don't memorize rules (别背规则) — play for 2 minutes and grow the system yourself</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn-ghost" id="btn-sound-toggle" aria-label="Toggle Sound">
+          <span id="sound-icon">🔊</span> <span class="hide-sm">Sound On (音效开)</span>
+        </button>
+        <button class="btn-accent" id="btn-open-quiz">
+          ⚡ 60s Check (防翻车体检)
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+      <!-- Left Sidebar: Organic Growth Tree -->
+      <aside class="growth-sidebar" id="growth-sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-title">Growth Tree (生长树)</span>
+          <span class="progress-pill" id="overall-progress">0 / 6 Stages</span>
+        </div>
+        <nav class="growth-tree" id="growth-tree-nav" aria-label="Stage Navigation">
+          <!-- Populated by app.js -->
+        </nav>
+        <div class="sidebar-footer">
+          <button class="quiz-promo-card" id="sidebar-quiz-btn">
+            <div class="quiz-promo-top">
+              <span class="quiz-tag">Viral Quiz · Poster (可存海报)</span>
+              <span>🔥</span>
+            </div>
+            <div class="quiz-promo-title">How Many Cylinders Is Your English Brain? (几缸发动机)</div>
+            <div class="quiz-promo-desc">8 fast questions to catch Chinglish (中式直译) traps</div>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Stage Content -->
+      <main class="stage-canvas" id="stage-canvas">
+        <!-- Populated dynamically by app.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (file:// & GitHub Pages safe, zero build step) -->
+  <script src="js/audio.js"></script>
+  <script src="js/book-data.js"></script>
+  <script src="js/output-data.js"></script>
+  <script src="js/toys.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
