@@ -1418,6 +1418,10 @@ button:active {
     padding: 8px 10px;
   }
   .sidebar-footer {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  .quiz-promo-card {
     display: none;
   }
   .output-input {

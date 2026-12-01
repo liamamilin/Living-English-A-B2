@@ -1483,7 +1483,9 @@ window.BookToys = (function () {
             <p style="font-size:15px;color:var(--ink-secondary);max-width:56ch;margin:0 auto;">${arch.roast}</p>
           </div>
           <div class="poster-preview-wrap">
-            <canvas id="diagnosis-poster" class="poster-canvas" style="width:360px;"></canvas>
+            <canvas id="diagnosis-poster" style="display:none;"></canvas>
+            <img id="diagnosis-poster-img" class="poster-canvas" style="width:360px;" alt="Living English Diagnosis Poster" />
+            <div style="font-size:12px;color:var(--ink-muted);">📱 Mobile / WeChat: Long-press poster above to save (手机/微信可长按上方海报保存)</div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
               <button class="btn-primary" id="btn-download-poster">📥 Save Poster (保存PNG海报)</button>
               <button class="btn-accent" id="btn-go-patch">🚀 Open My Patch Toy (去玩补丁玩具)</button>
@@ -1495,11 +1497,14 @@ window.BookToys = (function () {
 
       const canvas = container.querySelector('#diagnosis-poster');
       drawPosterCanvas(canvas, arch, score, quizData.questions.length);
+      const posterDataUrl = canvas.toDataURL('image/png');
+      const posterImg = container.querySelector('#diagnosis-poster-img');
+      if (posterImg) posterImg.src = posterDataUrl;
 
       container.querySelector('#btn-download-poster').addEventListener('click', () => {
         const link = document.createElement('a');
         link.download = 'Living-English-Diagnosis.png';
-        link.href = canvas.toDataURL('image/png');
+        link.href = posterDataUrl;
         link.click();
         Audio.play('success');
       });
