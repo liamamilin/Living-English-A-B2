@@ -121,11 +121,14 @@
 
         <div class="vol-bridge-card">
           <div>
-            <div class="vol-bridge-kicker">🎓 Next Volume · C1 → C2</div>
-            <div class="vol-bridge-title">Ready beyond B2? Continue to Living English Vol. II (进阶第二册)</div>
-            <div class="vol-bridge-desc">Framing, Inversion, Collocations, Global Office Subtext & Register Control</div>
+            <div class="vol-bridge-kicker">🎓 Series Companion · C1–C2 &amp; IELTS Academic</div>
+            <div class="vol-bridge-title">Continue to Vol. II (C1–C2) or Living IELTS (雅思A类基本功)</div>
+            <div class="vol-bridge-desc">Framing, Inversion &amp; Register Control in Vol. II, or pure Academic IELTS input in Living IELTS</div>
           </div>
-          <a class="btn-vol2-link" href="../Living-English-C12/" target="_blank" rel="noopener noreferrer">Open Vol. II (C1–C2) →</a>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn-vol2-link" href="../Living-English-C12/" target="_blank" rel="noopener noreferrer">Open Vol. II (C1–C2) →</a>
+            <a class="btn-vol2-link" href="../Living-IELTS/" target="_blank" rel="noopener noreferrer">🦉 Living IELTS →</a>
+          </div>
         </div>
       </section>
     `;
@@ -204,6 +207,7 @@
             : `<div style="display:flex;gap:10px;flex-wrap:wrap;">
                 <button class="btn-accent" id="nav-quiz-end">⚡ Take 60s Brain Check (去做体检) →</button>
                 <a class="btn-vol2-link" href="../Living-English-C12/" target="_blank" rel="noopener noreferrer">🚀 Continue to Vol. II (C1–C2) →</a>
+                <a class="btn-vol2-link" href="../Living-IELTS/" target="_blank" rel="noopener noreferrer">🦉 Living IELTS →</a>
               </div>`
         }
       </nav>
