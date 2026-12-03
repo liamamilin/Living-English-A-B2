@@ -1639,7 +1639,19 @@ window.BookToys = (function () {
                              <button class="btn-ghost" data-out-hint="${idx}" style="padding:9px 12px;">💡 Hint</button>`
                       }
                     </div>
-                    ${st.status === 'wrong' ? `<div style="margin-top:6px;font-size:13px;color:var(--tension-red);font-weight:700;">❌ Not quite yet — check spelling or tap Hint!</div>` : ''}
+                    ${
+                      st.status === 'wrong'
+                        ? (() => {
+                            const repair =
+                              window.COGNITIVE_LAYER &&
+                              window.COGNITIVE_LAYER.stages &&
+                              window.COGNITIVE_LAYER.stages[stage.id] &&
+                              window.COGNITIVE_LAYER.stages[stage.id].outputRepairs &&
+                              window.COGNITIVE_LAYER.stages[stage.id].outputRepairs[idx];
+                            return `<div class="output-repair-box"><strong>❌ Not quite yet.</strong> ${repair || 'Return to the stage mechanism above or tap Hint.'}</div>`;
+                          })()
+                        : ''
+                    }
                     ${st.showHint ? `<div style="margin-top:6px;font-size:13px;color:var(--insight-indigo);font-weight:600;">💡 ${task.hint}</div>` : ''}
                   </div>
                 `;
