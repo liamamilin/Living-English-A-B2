@@ -206,13 +206,22 @@
       ${
         cog
           ? `<section class="counterexample-card">
-              <div class="card-kicker">⚠️ Counterexample &amp; Scope · Don't Mistake Metaphor for Universal Law (反例与成立边界)</div>
+              <div class="ce-header-row">
+                <div class="card-kicker" style="margin-bottom:0;">⚠️ Counterexample &amp; Scope · Pause &amp; Compare (反例与成立边界 · 先对比再揭晓)</div>
+                <div style="display:flex;gap:6px;">
+                  <button class="ce-speak-mini" id="ce-speak-wrong">🔊 Hear ❌</button>
+                  <button class="ce-speak-mini" id="ce-speak-right">🔊 Hear ✅</button>
+                </div>
+              </div>
               <div class="ce-compare">
                 <div class="ce-wrong"><span class="ce-tag">❌ Looks Right, Fails (失效反例)</span>${cog.wrongExample}</div>
                 <div class="ce-right"><span class="ce-tag">✅ Calibrated (机制校准)</span>${cog.rightExample}</div>
               </div>
-              <p class="ce-why"><strong>Why it fails (失效原因):</strong> ${cog.whyFails}</p>
-              <div class="ce-scope"><strong>📐 Validity Scope (成立条件):</strong> ${cog.scopeRule}</div>
+              <button class="ce-reveal-btn" id="ce-reveal-toggle">🔍 Pause 3 seconds: spot why ❌ fails, then tap to reveal (先直觉判断差异，点击揭晓失效原因与成立边界)</button>
+              <div id="ce-details-box" style="display:none;margin-top:10px;">
+                <p class="ce-why"><strong>Why it fails (失效原因):</strong> ${cog.whyFails}</p>
+                <div class="ce-scope"><strong>📐 Validity Scope (成立条件):</strong> ${cog.scopeRule}</div>
+              </div>
             </section>`
           : ''
       }
@@ -287,6 +296,23 @@
         }
       });
     });
+
+    const ceToggle = canvasEl.querySelector('#ce-reveal-toggle');
+    const ceDetails = canvasEl.querySelector('#ce-details-box');
+    if (ceToggle && ceDetails) {
+      ceToggle.addEventListener('click', () => {
+        const open = ceDetails.style.display === 'none';
+        ceDetails.style.display = open ? 'block' : 'none';
+        ceToggle.textContent = open
+          ? '🙈 Hide Calibration Note (收起解析)'
+          : '🔍 Pause 3 seconds: spot why ❌ fails, then tap to reveal (先直觉判断差异，点击揭晓失效原因与成立边界)';
+        Audio.play('click');
+      });
+    }
+    const ceSpkW = canvasEl.querySelector('#ce-speak-wrong');
+    if (ceSpkW && cog) ceSpkW.addEventListener('click', () => Audio.speak(cog.wrongExample));
+    const ceSpkR = canvasEl.querySelector('#ce-speak-right');
+    if (ceSpkR && cog) ceSpkR.addEventListener('click', () => Audio.speak(cog.rightExample));
 
     const prevBtn = canvasEl.querySelector('#nav-prev');
     if (prevBtn) prevBtn.addEventListener('click', () => navigate(prevStage.id));

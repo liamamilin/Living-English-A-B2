@@ -124,5 +124,46 @@ window.COGNITIVE_LAYER = {
         '🧠 Upstream Repair: Reality distance! Since you are NOT actually the other person, step the verb back into the Parallel Universe form ("If I were you...").'
       ]
     }
+  },
+  diagnoseOutput: function (stageId, idx, rawInput) {
+    const v = String(rawInput || '').trim().toLowerCase().replace(/[’‘]/g, "'");
+    if (!v) return '🧠 Empty input — try typing your best guess first, then let the feedback calibrate your model!';
+
+    if (stageId === 'seed') {
+      if (idx === 0 && /\bam\b/.test(v)) return '🎯 Detected Double-Heart Crash ("am" + "like"): you kept "am"! Delete "am" so only ONE Verb Heart ("like") beats.';
+      if (idx === 0 && /\ba coffee\b/.test(v)) return '🎯 Detected Article Over-Tagging: for general liquid/habit ("coffee"), no "a" is needed — write "I like coffee".';
+      if (idx === 1 && /^a\b/.test(v)) return '🎯 Detected New-vs-Known Confusion: you typed "a", which introduces a brand-new dog. Sentence 1 already put the dog on screen → switch to "the".';
+      if (idx === 2 && /\bhe\b/.test(v)) return '🎯 Detected Subject-in-Object Slot: you typed "he" (Actor form) on the RIGHT side of "likes" → swap to Receiver clothes ("him").';
+    }
+    if (stageId === 'stage1') {
+      if (idx === 0 && /went/.test(v)) return '🎯 Detected Double-Past Crash ("didn\'t went"): once "didn\'t" absorbs the past tense, "went" MUST snap back to base form "go"!';
+      if (idx === 0 && /\b(don\'t|do not|not)\b/.test(v) && !/didn\'t|did not/.test(v)) return '🎯 Detected Missing Past Shield: for past negation, summon the past bodyguard "didn\'t" (not "don\'t" or bare "not") + base verb "go".';
+      if (idx === 1 && /\b(do|are|were)\b/.test(v)) return '🎯 Detected Wrong Question Shield: "buy" is a past action verb ("yesterday"), so pull "Did" to the front (never "Do / Were").';
+      if (idx === 2 && /buyed/.test(v)) return '🎯 Detected Over-Regularisation ("buyed"): "buy" belongs to the irregular "-ought" sound family (buy → bought, bring → brought).';
+    }
+    if (stageId === 'stage2') {
+      if (idx === 0 && /\bhas\b|\bhave\b/.test(v)) return '🎯 Detected Chinese-Transfer "have": a table cannot own cups like a human — declare presence with "There are".';
+      if (idx === 0 && /there is/.test(v)) return '🎯 Detected Singular/Plural Mismatch: "two cups" is plural → switch "There is" to "There are".';
+      if (idx === 1 && /expensiver/.test(v)) return '🎯 Detected Long-Word Tail Jam ("expensiver"): 3-syllable adjectives cannot grow "-er" → use the lever "more expensive".';
+      if (idx === 2 && /\bin\b/.test(v)) return '🎯 Detected 3D Geometry Mix-Up: "in the tree" means hidden inside the branches (like a bird). An apple growing attached to the tree surface uses "on".';
+    }
+    if (stageId === 'stage3') {
+      if (idx === 0 && /\bwhich\b/.test(v)) return '🎯 Detected Thing-vs-Person Wrapper: "which" is for objects; "The girl" is a person → use "who" (or "that").';
+      if (idx === 1 && /\b(was i|are you|were you)\b/.test(v)) return '🎯 Detected Unflattened Question Order ("was I"): once inside "She asked if...", drop question inversion and use calm Subject + Verb ("I was ready").';
+      if (idx === 2 && /\balthough\b/.test(v) && /\bbut\b/.test(v)) return '🎯 Detected Double-Bridge Collision: both "Although" and "but" are still in your sentence — remove ONE of them (delete "but").';
+    }
+    if (stageId === 'stage4') {
+      if (idx === 0 && /\bwho\b|\bis\b/.test(v)) return '🎯 Detected Uncompressed Clause: crush BOTH "who" and "is" so only the sleek participle "standing" remains.';
+      if (idx === 1 && /\bis\b/.test(v)) return '🎯 Detected Tense Mismatch: the prompt asks for PAST passive ("was canceled"), not present "is".';
+      if (idx === 2 && /postpone|delay/.test(v)) return '🎯 Good formal synonym, yet this prompt trains the native Phrasal Verb: picture pushing work OFF your desk → "put off".';
+    }
+    if (stageId === 'stage5') {
+      if (idx === 0 && /\b(can|must|should)\b/.test(v)) return '🎯 Detected Blunt/Direct Modal: step back one notch into past-form politeness distance → "Could" ("Could we double-check this?").';
+      if (idx === 1 && /\b(am|was|did|had)\b/.test(v)) return '🎯 Detected Broken Present-Relevance Beam: the consequence hits RIGHT NOW (locked out), so use present "have" + "lost" (not "had / did / am").';
+      if (idx === 2 && /\b(am|was)\b/.test(v)) return '🎯 Detected Reality-Distance Miss: in an impossible "If I ___ you" parallel universe, step into the classic subjunctive form "were".';
+    }
+
+    const stageObj = this.stages && this.stages[stageId];
+    return (stageObj && stageObj.outputRepairs && stageObj.outputRepairs[idx]) || '🧠 Return to the stage mechanism above or tap Hint.';
   }
 };
